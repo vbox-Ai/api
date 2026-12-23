@@ -272,6 +272,28 @@
       "notes": "由 DailyBattleService / DailyBattleMainView 提供"
     },
     {
+      "platformKey": "daily_battle_dasai_py",
+      "name": "每日大赛(Python)",
+      "category": "video",
+      "icon": "trophy.fill",
+      "desc": "每日大赛 — Python 蜘蛛版",
+      "serviceType": "python_spider",
+      "defaultHosts": [
+        "https://www.mrds66.com"
+      ],
+      "sortOrder": 71,
+      "defaultProxy": false,
+      "notes": "Python 蜘蛛版每日大赛（mrds66.com）：Mirages 主题列表解析 + DPlayer data-config 取 m3u8 + AES 封面图解密代理 + m3u8/切片/key 全走 localProxy（CDN 的 HTTP/2 会截断流，需 HTTP/1.1+Connection: close）。替代原生 daily_battle_dasai。",
+      "api": "./sources/welfare-js/daily_battle_dasai.py",
+      "scriptType": "python",
+      "engine": "python",
+      "sslBypass": true,
+      "contentType": "video",
+      "visibleInNormalSpider": false,
+      "visibleInGlobalSearch": false,
+      "visibleInHome": false
+    },
+    {
       "platformKey": "acfan_py",
       "name": "AcFan",
       "category": "video",

@@ -170,8 +170,8 @@
       {
         "name": "木偶资源",
         "type": "cms",
-        "searchurl": "https://www.muoua.top/index.php/vod/search.html?wd=",
-        "detailBase": "https://www.muoua.top",
+        "searchurl": "https://666.666291.xyz/index.php/vod/search.html?wd=",
+        "detailBase": "https://666.666291.xyz",
         "enabled": true,
         "priority": 1003,
         "group": "cloud"
@@ -189,8 +189,8 @@
       {
         "name": "欧歌资源",
         "type": "cms",
-        "searchurl": "https://woog.nxog.eu.org/index.php/vod/search.html?wd=",
-        "detailBase": "https://woog.nxog.eu.org",
+        "searchurl": "https://ogkk.nxog.eu.org/index.php/vod/search.html?wd=",
+        "detailBase": "https://ogkk.nxog.eu.org",
         "ua": "pc",
         "enabled": true,
         "priority": 1006,
@@ -208,8 +208,8 @@
       {
         "name": "小斑资源",
         "type": "cms",
-        "searchurl": "http://43.248.128.118:12512/index.php/vod/search.html?wd=",
-        "detailBase": "http://43.248.128.118:12512",
+        "searchurl": "http://38.76.197.172:12521/index.php/vod/search.html?wd=",
+        "detailBase": "http://38.76.197.172:12521",
         "enabled": true,
         "priority": 1010,
         "group": "cloud"
@@ -271,8 +271,8 @@
       {
         "name": "虎斑资源",
         "type": "cms",
-        "searchurl": "http://43.248.128.118:16969/index.php/vod/search.html?wd=",
-        "detailBase": "http://43.248.128.118:16969",
+        "searchurl": "http://103.40.14.172:16968/index.php/vod/search.html?wd=",
+        "detailBase": "http://103.40.14.172:16968",
         "enabled": true,
         "priority": 1023,
         "group": "cloud"
@@ -1258,6 +1258,28 @@
         ],
         "sortOrder": 70,
         "notes": "由 DailyBattleService / DailyBattleMainView 提供"
+      },
+      {
+        "platformKey": "daily_battle_dasai_py",
+        "name": "每日大赛(Python)",
+        "category": "video",
+        "icon": "trophy.fill",
+        "desc": "每日大赛 — Python 蜘蛛版",
+        "serviceType": "python_spider",
+        "defaultHosts": [
+          "https://www.mrds66.com"
+        ],
+        "sortOrder": 71,
+        "defaultProxy": false,
+        "notes": "Python 蜘蛛版每日大赛（mrds66.com）：Mirages 主题列表解析 + DPlayer data-config 取 m3u8 + AES 封面图解密代理 + m3u8/切片/key 全走 localProxy（CDN 的 HTTP/2 会截断流，需 HTTP/1.1+Connection: close）。替代原生 daily_battle_dasai。",
+        "api": "./sources/welfare-js/daily_battle_dasai.py",
+        "scriptType": "python",
+        "engine": "python",
+        "sslBypass": true,
+        "contentType": "video",
+        "visibleInNormalSpider": false,
+        "visibleInGlobalSearch": false,
+        "visibleInHome": false
       },
       {
         "platformKey": "acfan_py",
