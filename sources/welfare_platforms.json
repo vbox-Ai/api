@@ -2759,6 +2759,28 @@
       "visibleInNormalSpider": false,
       "visibleInGlobalSearch": false,
       "visibleInHome": false
+    },
+    {
+      "platformKey": "baoyu_py",
+      "name": "鲍鱼影视",
+      "category": "video",
+      "icon": "film.fill",
+      "desc": "鲍鱼tv 多站聚合（Python）",
+      "serviceType": "python_spider",
+      "defaultHosts": [
+        "https://teenxy.com"
+      ],
+      "sortOrder": 665,
+      "defaultProxy": false,
+      "notes": "多站聚合 Python 蜘蛛；iOS 走本地 localProxy，Flutter 走直出封面后缀 / data URI 回退",
+      "api": "./sources/welfare-js/baoyu_py.py",
+      "scriptType": "python",
+      "engine": "python",
+      "sslBypass": true,
+      "contentType": "video",
+      "visibleInNormalSpider": false,
+      "visibleInGlobalSearch": false,
+      "visibleInHome": false
     }
   ],
   "updatedAt": "2026-11-09T21:45:11+08:00"

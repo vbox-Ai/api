@@ -179,8 +179,8 @@
       {
         "name": "多多资源",
         "type": "cms",
-        "searchurl": "https://pan.yydsys.de/index.php/vod/search.html?wd=",
-        "detailBase": "https://pan.yydsys.de",
+        "searchurl": "https://yydsys.de5.net/index.php/vod/search.html?wd=",
+        "detailBase": "https://yydsys.de5.net",
         "ua": "pc",
         "enabled": true,
         "priority": 1004,
@@ -189,8 +189,8 @@
       {
         "name": "欧歌资源",
         "type": "cms",
-        "searchurl": "https://woog.nxog.eu.org/index.php/vod/search.html?wd=",
-        "detailBase": "https://woog.nxog.eu.org",
+        "searchurl": "https://woog.430520.xyz/index.php/vod/search.html?wd=",
+        "detailBase": "https://woog.430520.xyz",
         "ua": "pc",
         "enabled": true,
         "priority": 1006,
@@ -208,8 +208,8 @@
       {
         "name": "小斑资源",
         "type": "cms",
-        "searchurl": "http://43.248.128.118:12512/index.php/vod/search.html?wd=",
-        "detailBase": "http://43.248.128.118:12512",
+        "searchurl": "http://38.76.197.172:12521/index.php/vod/search.html?wd=",
+        "detailBase": "http://38.76.197.172:12521",
         "enabled": true,
         "priority": 1010,
         "group": "cloud"
@@ -271,8 +271,8 @@
       {
         "name": "虎斑资源",
         "type": "cms",
-        "searchurl": "http://43.248.128.118:16969/index.php/vod/search.html?wd=",
-        "detailBase": "http://43.248.128.118:16969",
+        "searchurl": "http://103.40.14.172:16968/index.php/vod/search.html?wd=",
+        "detailBase": "http://103.40.14.172:16968",
         "enabled": true,
         "priority": 1023,
         "group": "cloud"
@@ -3744,6 +3744,28 @@
         "engine": "python",
         "sslBypass": true,
         "contentType": "comic",
+        "visibleInNormalSpider": false,
+        "visibleInGlobalSearch": false,
+        "visibleInHome": false
+      },
+      {
+        "platformKey": "baoyu_py",
+        "name": "鲍鱼影视",
+        "category": "video",
+        "icon": "film.fill",
+        "desc": "鲍鱼tv 多站聚合（Python）",
+        "serviceType": "python_spider",
+        "defaultHosts": [
+          "https://teenxy.com"
+        ],
+        "sortOrder": 665,
+        "defaultProxy": false,
+        "notes": "多站聚合 Python 蜘蛛；iOS 走本地 localProxy，Flutter 走直出封面后缀 / data URI 回退",
+        "api": "./sources/welfare-js/baoyu_py.py",
+        "scriptType": "python",
+        "engine": "python",
+        "sslBypass": true,
+        "contentType": "video",
         "visibleInNormalSpider": false,
         "visibleInGlobalSearch": false,
         "visibleInHome": false
