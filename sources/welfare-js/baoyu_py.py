@@ -1106,6 +1106,37 @@ class Spider(BaseSpider):
         except Exception:
             pass
         return ""
+    def _localproxy_pic(self, url):
+        # vbox iOS localProxy 直取封面：不再等 3s 预取预算 + 2.5s inflight 预算
+        # （慢 CDN 常见 4-6s，原路径会在预算耗尽后返回 502 pic timeout）
+        _hit = Spider._pic_bytes.get(url)
+        if _hit:
+            return _hit
+        _hdrs = {"User-Agent": self.UA, "Accept": "image/webp,image/jpeg,image/*,*/*"}
+        _ref = self._pic_referer(url)
+        if _ref:
+            _hdrs["Referer"] = _ref
+        _out = [502, "text/plain", "pic fail"]
+        for _try in range(2):
+            try:
+                _h = _hdrs if _try == 0 else {"User-Agent": self.DUA, "Accept": "image/*,*/*"}
+                _r = self._session().get(url, headers=_h,
+                                         timeout=(5, 25.0) if _try == 0 else (3, 15.0))
+                _ct = _r.headers.get("content-type") or ""
+                if _r.status_code == 200 and _ct.startswith("image/") and len(_r.content) > 500:
+                    _out = [200, _ct.split(";")[0], _r.content]
+                    break
+                if _r.status_code in (404, 410):
+                    break
+            except Exception:
+                pass
+        if _out[0] == 200:
+            if len(Spider._pic_bytes) > 2500:
+                for _k in list(Spider._pic_bytes)[:500]:
+                    Spider._pic_bytes.pop(_k, None)
+            Spider._pic_bytes[url] = _out
+        return _out
+    def _session(self, new=False):
         import requests
         if new:
             sess = requests.Session()
@@ -1443,7 +1474,7 @@ class Spider(BaseSpider):
                 try:
                     r = self._session().get(url, headers={"User-Agent": self.UA,
                                                "Referer": "https://aijiaox.com/"},
-                                 timeout=(1.5, 3) if _try == 0 else (1, 2))
+                                 timeout=(3, 10.0) if _try == 0 else (2, 6.0))
                     if r.status_code in (403, 404, 410):
                         break
                     plain = self._aes_cbc_decrypt(r.content)
@@ -3927,13 +3958,11 @@ class Spider(BaseSpider):
             param = param or {}
             url = base64.b64decode(param.get("url") or "").decode()
             if param.get("type") == "pic":  # tv149:海报代理,带Referer抓取+缓存,壳子串行拿本地秒出
-                return self._pic_fetch(url)
-            if param.get("type") == "img":  # tv152:爱交海报走统一预取/解密缓存
+                return self._localproxy_pic(url)
+            if param.get("type") == "img":  # tv152:爱交海报直取解密（iOS 本地代理）
                 if url in getattr(Spider, "_img_cache", {}):
                     return Spider._img_cache[url]
-                self._pic_enqueue(["img:" + url], prio=0)
-                self._pic_wait(["img:" + url], 2.0)
-                return getattr(Spider, "_img_cache", {}).get(url) or self._img_fetch(url)
+                return self._img_fetch(url)
             pkey = param.get("pkey") or ""
             pdkey = self.SC_KEY_MAP.get(pkey)
             if not url or not pdkey:
