@@ -156,11 +156,11 @@
       {
         "name": "玩偶资源",
         "type": "cms",
-        "searchurl": "https://woggpan.888484.xyz/vodsearch/-------------.html?wd=",
+        "searchurl": "https://www.wogg.net/vodsearch/-------------.html?wd=",
         "searchurls": [
           "https://wogg.xxooo.cf/vodsearch/-------------.html?wd="
         ],
-        "detailBase": "https://woggpan.888484.xyz",
+        "detailBase": "https://www.wogg.net",
         "detailPattern": "<h3[^>]*>\\s*<a[^>]*href=\"((/voddetail/\\d+\\.html))\"[^>]*>(.+?)</a>\\s*</h3>",
         "ua": "pc",
         "enabled": true,
@@ -170,8 +170,8 @@
       {
         "name": "木偶资源",
         "type": "cms",
-        "searchurl": "https://www.muoua.top/index.php/vod/search.html?wd=",
-        "detailBase": "https://www.muoua.top",
+        "searchurl": "https://333.333291.xyz/index.php/vod/search.html?wd=",
+        "detailBase": "https://333.333291.xyz",
         "enabled": true,
         "priority": 1003,
         "group": "cloud"
@@ -179,8 +179,8 @@
       {
         "name": "多多资源",
         "type": "cms",
-        "searchurl": "https://yydsys.de5.net/index.php/vod/search.html?wd=",
-        "detailBase": "https://yydsys.de5.net",
+        "searchurl": "https://tv.214521.xyz/index.php/vod/search.html?wd=",
+        "detailBase": "https://tv.214521.xyz",
         "ua": "pc",
         "enabled": true,
         "priority": 1004,
@@ -189,8 +189,8 @@
       {
         "name": "欧歌资源",
         "type": "cms",
-        "searchurl": "https://woog.430520.xyz/index.php/vod/search.html?wd=",
-        "detailBase": "https://woog.430520.xyz",
+        "searchurl": "https://woog.nxog.eu.org/index.php/vod/search.html?wd=",
+        "detailBase": "https://woog.nxog.eu.org",
         "ua": "pc",
         "enabled": true,
         "priority": 1006,
@@ -3762,6 +3762,28 @@
         "defaultProxy": false,
         "notes": "多站聚合 Python 蜘蛛；iOS 走本地 localProxy，Flutter 走直出封面后缀 / data URI 回退",
         "api": "./sources/welfare-js/baoyu_py.py",
+        "scriptType": "python",
+        "engine": "python",
+        "sslBypass": true,
+        "contentType": "video",
+        "visibleInNormalSpider": false,
+        "visibleInGlobalSearch": false,
+        "visibleInHome": false
+      },
+      {
+        "platformKey": "zhaoju_py",
+        "name": "找剧AI",
+        "category": "video",
+        "icon": "film.fill",
+        "desc": "找剧AI 多站影视聚合（Python）",
+        "serviceType": "python_spider",
+        "defaultHosts": [
+          "https://zhaoju5.ai"
+        ],
+        "sortOrder": 666,
+        "defaultProxy": false,
+        "notes": "找剧AI SPA 签名接口：feed/browse/catalog/detail + 播放 token 解析；优先 m3u8 直链，官方 mp4 回退；iOS 与 Flutter 通用，封面 webp 转 jpeg 直出",
+        "api": "./sources/welfare-js/zhaoju_py.py",
         "scriptType": "python",
         "engine": "python",
         "sslBypass": true,
