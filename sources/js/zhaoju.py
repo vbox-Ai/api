@@ -650,15 +650,29 @@ class Spider(BaseSpider):
         area = str(d.get("area") or "")
         remarks = str(d.get("remarks") or "").strip()
         eps = d.get("episodes") or []
-        parts = []
+        ep_segs = []
+        ep_pairs = []
         for i, ep in enumerate(eps):
             tok = str((ep or {}).get("token") or "").strip()
             if not tok:
                 continue
             nm = str((ep or {}).get("title") or "").strip()
             nm = re.sub(r"[#$]", " ", nm).strip() or ("第%d集" % (i + 1))
-            parts.append("%s$%s" % (nm, tok))
-        play_url = "#".join(parts)
+            ep_segs.append("%s$%s" % (nm, tok))
+            ep_pairs.append((nm, tok))
+        lines = self._line_catalog(ep_pairs[0][1], ep_pairs) if ep_pairs else []
+        if lines:
+            froms = [x["name"] for x in lines]
+            blocks = []
+            for ln in lines:
+                key = ln["key"]
+                segs = ["%s$zhaoju://%s/%s" % (nm, key, tok) for nm, tok in ep_pairs]
+                blocks.append("#".join(segs))
+            play_from = "$$$".join(froms)
+            play_url = "$$$".join(blocks)
+        else:
+            play_from = "找剧AI"
+            play_url = "#".join(ep_segs)
         tags = []
         for t in (kn, year, area, remarks):
             if t and t not in tags:
@@ -680,7 +694,7 @@ class Spider(BaseSpider):
             "vod_actor": " / ".join([str(x) for x in (d.get("actors") or [])[:12]])[:160],
             "vod_director": " / ".join([str(x) for x in (d.get("directors") or [])[:4]])[:80],
             "vod_content": desc[:500],
-            "vod_play_from": "找剧AI",
+            "vod_play_from": play_from,
             "vod_play_url": play_url,
         }
         res = {"list": [v]}
@@ -718,16 +732,134 @@ class Spider(BaseSpider):
                 return {"url": u, "kind": ln.get("url_kind") or "", "label": ln.get("label") or ""}
         return None
 
-    def _resolve_token(self, token):
-        """token → 最终直链。优先 m3u8 资源站直链（无需解析器），无可用再由官方兰换 mp4。"""
+    # ─────────────── 线路识别 ───────────────
+
+    def _line_key(self, pid):
+        t = str(pid or "").strip()
+        t = re.sub(r"[^a-zA-Z0-9_\-]", "_", t)
+        return t or "line"
+
+    def _get_resolve_doc(self, token):
         token = (token or "").strip()
-        r = self._get_json("/v1/playback/resolve/" + quote(token), 120, 16)
+        if not token:
+            return None
+        return self._get_json("/v1/playback/resolve/" + quote(token), 120, 16)
+
+    def _line_catalog(self, token, eps):
+        """用第一集线路列表构建多线路表；按占位预算截断，防超大剧集响应撑爆。"""
+        r = self._get_resolve_doc(token)
+        if not isinstance(r, dict):
+            return []
+        opts = r.get("line_options") or []
+        lines = []
+        seen = set()
+        for o in opts:
+            if not isinstance(o, dict):
+                continue
+            pid = str(o.get("provider_id") or "").strip()
+            if not pid:
+                continue
+            key = self._line_key(pid)
+            if key in seen:
+                continue
+            k = str(o.get("url_kind") or "")
+            u = str(o.get("url") or "")
+            if k == "m3u8":
+                if not u.startswith("http"):
+                    continue
+            elif k == "resolve_ticket" or u.startswith("resolve://"):
+                pass
+            elif u.startswith("http"):
+                pass
+            else:
+                continue
+            label = str(o.get("label") or o.get("display_label") or o.get("provider_name") or pid).strip()
+            label = re.sub(r"[#$]", " ", label).strip() or pid
+            disp = ("m3u8·" + label) if k == "m3u8" else label
+            try:
+                wt = int(o.get("preference_weight") or 0)
+            except Exception:
+                wt = 0
+            seen.add(key)
+            lines.append({
+                "key": key, "pid": pid, "kind": k, "url": u, "label": label,
+                "name": disp, "weight": wt, "selected": bool(o.get("selected")),
+            })
+        m3 = [x for x in lines if x["kind"] == "m3u8"]
+        tk = [x for x in lines if x["kind"] != "m3u8"]
+        m3.sort(key=lambda x: -x["weight"])
+        tk.sort(key=lambda x: (0 if x["selected"] else 1, -x["weight"]))
+        ordered = m3 + tk
+        if not ordered or not eps:
+            return []
+        used = set()
+        for x in ordered:
+            nm = x["name"]
+            if nm in used:
+                j = 2
+                while ("%s·%d" % (nm, j)) in used:
+                    j += 1
+                nm = "%s·%d" % (nm, j)
+            used.add(nm)
+            x["name"] = nm[:28]
+        per = 0
+        for nm, tok in eps:
+            per += len(nm) + 1 + 9 + 16 + 1 + len(tok) + 1
+        per = max(1, per)
+        budget = 400000
+        maxn = max(1, min(len(ordered), budget // per))
+        return ordered[:maxn]
+
+    def _bad_media_url(self, u):
+        t = str(u or "").lower()
+        if not (t.startswith("http://") or t.startswith("https://")):
+            return True
+        for ext in (".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", "image.image"):
+            if ext in t:
+                return True
+        return False
+
+    def _try_option(self, o):
+        if not isinstance(o, dict):
+            return None
+        u = str(o.get("url") or "")
+        k = str(o.get("url_kind") or "")
+        if k == "m3u8" and u.startswith("http"):
+            if self._bad_media_url(u):
+                return None
+            return {"url": u, "kind": "m3u8", "label": str(o.get("label") or "")}
+        if k == "resolve_ticket" or u.startswith("resolve://"):
+            rr = self._resolve_line(u)
+            if rr and rr.get("url") and not self._bad_media_url(rr.get("url")):
+                return rr
+            return None
+        if u.startswith("http"):
+            if self._bad_media_url(u):
+                return None
+            return {"url": u, "kind": k, "label": str(o.get("label") or "")}
+        return None
+
+    def _resolve_token(self, token, prefer=None):
+        """token → 最终直链。prefer=用户所选线路 key：先解析该线；失败才回退其他线。"""
+        token = (token or "").strip()
+        prefer = (prefer or "").strip()
+        r = self._get_resolve_doc(token)
         if not isinstance(r, dict):
             return None
         line = r.get("line") or {}
-        if line.get("url") and str(line.get("url")).startswith("http"):
+        if not prefer and line.get("url") and str(line.get("url")).startswith("http"):
             return {"url": line.get("url"), "kind": line.get("url_kind") or "", "label": line.get("label") or ""}
         opts = r.get("line_options") or []
+        if prefer:
+            for o in opts:
+                if not isinstance(o, dict):
+                    continue
+                if self._line_key(o.get("provider_id") or "") != prefer:
+                    continue
+                rr = self._try_option(o)
+                if rr and rr.get("url"):
+                    return rr
+                break
         direct = []
         tickets = []
         for o in opts:
@@ -746,34 +878,44 @@ class Spider(BaseSpider):
                 return 0
         direct.sort(key=_wt, reverse=True)
         tickets.sort(key=_wt, reverse=True)
-        # 1) m3u8 直链：先挑可达的前 5 个（资源站线）
         for o in direct[:5]:
             u = str(o.get("url") or "")
-            if self._probe_url(u):
+            if not self._bad_media_url(u) and self._probe_url(u):
                 return {"url": u, "kind": "m3u8", "label": str(o.get("label") or "")}
-        # 2) 官方线路 resolve-line（selected / 高优先级先试）
         for o in tickets[:6]:
-            t = str(o.get("url") or "")
-            rr = self._resolve_line(t)
+            rr = self._try_option(o)
             if rr and rr.get("url"):
                 return rr
-        # 3) 无探活结果时回退第一条 m3u8（总比空好，播放器会自行重试）
         if direct:
             o = direct[0]
-            return {"url": str(o.get("url") or ""), "kind": "m3u8", "label": str(o.get("label") or "")}
+            u = str(o.get("url") or "")
+            if not self._bad_media_url(u):
+                return {"url": u, "kind": "m3u8", "label": str(o.get("label") or "")}
         return None
 
     def playerContent(self, flag, id, vipFlags=None):
         raw = str(id or "").strip()
-        # 已是最终 http 直链则原样返回（防止播放器回跳时重复解析）
         if raw.startswith("http://") or raw.startswith("https://"):
             return {"parse": 0, "playUrl": "", "url": raw, "header": self._media_header()}
-        if "|" in raw:
-            raw = raw.split("|")[0].strip()
+        prefer = ""
         token = raw
+        if raw.startswith("zhaoju://"):
+            rest = raw[9:]
+            if "/" in rest:
+                prefer, token = rest.split("/", 1)
+                prefer = prefer.strip()
+                token = token.strip()
+            else:
+                token = rest.strip()
+        else:
+            if "|" in token:
+                bits = token.split("|")
+                token = bits[0].strip()
+                if len(bits) > 1 and not prefer:
+                    prefer = bits[1].strip()
         if not token:
             return {"parse": 0, "playUrl": "", "url": "", "header": {}}
-        ck = "play|" + token
+        ck = "play|%s|%s" % (prefer, token)
         hit = self._ch(ck)
         if hit is not None:
             return hit
@@ -791,7 +933,7 @@ class Spider(BaseSpider):
         Spider._zplaylocks[ck] = ev
         res = {"parse": 0, "playUrl": "", "url": "", "header": {}}
         try:
-            rr = self._resolve_token(token)
+            rr = self._resolve_token(token, prefer)
             if rr and rr.get("url"):
                 res = {"parse": 0, "playUrl": "", "url": rr["url"],
                        "header": self._media_header()}
