@@ -2781,28 +2781,6 @@
       "visibleInNormalSpider": false,
       "visibleInGlobalSearch": false,
       "visibleInHome": false
-    },
-    {
-      "platformKey": "zhaoju_py",
-      "name": "找剧AI",
-      "category": "video",
-      "icon": "film.fill",
-      "desc": "找剧AI 多站影视聚合（Python）",
-      "serviceType": "python_spider",
-      "defaultHosts": [
-        "https://zhaoju5.ai"
-      ],
-      "sortOrder": 666,
-      "defaultProxy": false,
-      "notes": "找剧AI SPA 签名接口：feed/browse/catalog/detail + 播放 token 解析；优先 m3u8 直链，官方 mp4 回退；iOS 与 Flutter 通用，封面 webp 转 jpeg 直出",
-      "api": "./sources/welfare-js/zhaoju_py.py",
-      "scriptType": "python",
-      "engine": "python",
-      "sslBypass": true,
-      "contentType": "video",
-      "visibleInNormalSpider": false,
-      "visibleInGlobalSearch": false,
-      "visibleInHome": false
     }
   ],
   "updatedAt": "2026-11-09T21:45:11+08:00"

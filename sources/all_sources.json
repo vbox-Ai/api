@@ -1114,9 +1114,20 @@
         "timeout": 30,
         "group": "cloud",
         "engineType": "node"
+      },
+      {
+        "key": "y_zhaoju",
+        "name": "影视 | 找剧AI[py]",
+        "type": 3,
+        "api": "./js/zhaoju.py",
+        "searchable": 1,
+        "quickSearch": 1,
+        "changeable": 1,
+        "ext": "",
+        "timeout": 30
       }
     ],
-    "siteCount": 59
+    "siteCount": 60
   },
   "domainOverrides": {
     "overrides": []
@@ -3762,28 +3773,6 @@
         "defaultProxy": false,
         "notes": "多站聚合 Python 蜘蛛；iOS 走本地 localProxy，Flutter 走直出封面后缀 / data URI 回退",
         "api": "./sources/welfare-js/baoyu_py.py",
-        "scriptType": "python",
-        "engine": "python",
-        "sslBypass": true,
-        "contentType": "video",
-        "visibleInNormalSpider": false,
-        "visibleInGlobalSearch": false,
-        "visibleInHome": false
-      },
-      {
-        "platformKey": "zhaoju_py",
-        "name": "找剧AI",
-        "category": "video",
-        "icon": "film.fill",
-        "desc": "找剧AI 多站影视聚合（Python）",
-        "serviceType": "python_spider",
-        "defaultHosts": [
-          "https://zhaoju5.ai"
-        ],
-        "sortOrder": 666,
-        "defaultProxy": false,
-        "notes": "找剧AI SPA 签名接口：feed/browse/catalog/detail + 播放 token 解析；优先 m3u8 直链，官方 mp4 回退；iOS 与 Flutter 通用，封面 webp 转 jpeg 直出",
-        "api": "./sources/welfare-js/zhaoju_py.py",
         "scriptType": "python",
         "engine": "python",
         "sslBypass": true,
