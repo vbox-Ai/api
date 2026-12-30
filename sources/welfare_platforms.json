@@ -2781,7 +2781,30 @@
       "visibleInNormalSpider": false,
       "visibleInGlobalSearch": false,
       "visibleInHome": false
+    },
+    {
+      "platformKey": "uuvideo_py",
+      "name": "UU影视",
+      "category": "video",
+      "icon": "film.fill",
+      "desc": "UU影视 苹果CMS采集资源（Python）",
+      "serviceType": "python_spider",
+      "defaultHosts": [
+        "https://uu-video.com",
+        "https://caiji.nuue.vip"
+      ],
+      "sortOrder": 666,
+      "defaultProxy": false,
+      "notes": "苹果CMS v10 JSON 采集接口 caiji.nuue.vip；m3u8 直链 parse=0；接口域名失效时从首页 HTML 重新提取；封面直出 pic.rkdzck.shop",
+      "api": "./sources/welfare-js/uuvideo_py.py",
+      "scriptType": "python",
+      "engine": "python",
+      "sslBypass": true,
+      "contentType": "video",
+      "visibleInNormalSpider": false,
+      "visibleInGlobalSearch": false,
+      "visibleInHome": false
     }
   ],
-  "updatedAt": "2026-11-09T21:45:11+08:00"
+  "updatedAt": "2026-12-30T03:52:13Z"
 }
